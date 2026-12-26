@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warplane blueprints</title>
+<meta name="claude:search" content="Interactive blueprints and 3D models of the RAF’s Spitfire Mk I, Hurricane Mk I, Lancaster B I and Mosquito B XVI, the later Spitfire Mk Vb and F Mk IX, their German rivals the Bf 109 E-3 and Fw 190 A-3, plus the F/A-18E Super Hornet, swing-wing F-14A Tomcat, P-51D Mustang and fictional Darkstar from Top Gun: Maverick. Switch between side, top and front views, tap parts to read about them, turn on X-ray to see crew, bombs, guns, fuel and engines, change the bombs in the Lancaster and Mosquito bays, fire the guns to watch the ammunition run out, swing the Tomcat’s wings, and overlay aircraft at the same scale. White line drawings on blueprint blue.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive blueprints and 3D models of 12 military aircraft, from the Spitfire to the F-14 Tomcat, with labelled parts, X-ray and same-scale comparisons.">
+<meta name="theme-color" content="#0f4080">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blueprints">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Warplane blueprints</h1>
+  <nav aria-label="Aircraft">
+    <span><b>RAF, Second World War</b>
+      <a href="#spitfire">Spitfire</a><a href="#hurricane">Hurricane</a><a href="#lancaster">Lancaster</a><a href="#mosquito">Mosquito</a><a href="#compare">Compare</a></span>
+    <span><b>Their German rivals</b>
+      <a href="#bf109">Bf 109</a><a href="#fw190">Fw 190</a><a href="#compare-bf109">Compare</a></span>
+    <span><b>Top Gun: Maverick</b>
+      <a href="#superhornet">Super Hornet</a><a href="#tomcat">Tomcat</a><a href="#mustang">Mustang</a><a href="#darkstar">Darkstar</a><a href="#compare-jets">Compare</a></span>
+  </nav>
+</header>
+
+<main id="planePage">
+  <section class="sheet" aria-label="Blueprint">
+    <div class="title">
+      <div><h2><span id="name"></span> <em id="fiction" hidden></em></h2><p id="mark"></p></div>
+      <div class="controls">
+        <label id="swing" hidden>Swing the Tomcat’s wings <input type="range" id="sweep" min="20" max="68" value="20"><output id="sweepOut" for="sweep">20°</output></label>
+        <div class="seg" id="views" role="group" aria-label="View">
+          <button data-v="side">Side</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="3d">3D</button>
+        </div>
+        <div class="seg" id="labels" role="group" aria-label="Part labels"><button data-n="0">Numbers</button><button data-n="1">Names</button></div>
+        <button id="nameBtn" class="toggle" aria-pressed="false" hidden>Names</button>
+        <button id="gearUp" class="toggle" aria-pressed="false" hidden>Wheels up</button>
+        <button id="paint" class="toggle" aria-pressed="false">Colour</button>
+        <button id="xray" class="toggle" aria-pressed="false">X-ray</button>
+      </div>
+    </div>
+    <div id="marks" class="pairs" hidden><a href="#spitfire">Mk I, 1940</a><a href="#spitfire5">Mk V, 1941</a><a href="#spitfire9">Mk IX, 1942</a></div>
+    <div id="pairs" class="pairs" hidden><a data-fam="raf" href="#compare">Spitfire and Hurricane</a><a data-fam="raf" href="#compare-bombers">Lancaster and Mosquito</a><a data-fam="german" href="#compare-bf109">Bf 109 and Spitfire</a><a data-fam="german" href="#compare-fw190">Fw 190 and Spitfire V</a><a data-fam="german" href="#compare-fw190-ix">Fw 190 and Spitfire IX</a><a data-fam="jets" href="#compare-jets">Super Hornet and Tomcat</a><a data-fam="jets" href="#compare-mustang">Mustang and Spitfire</a><a data-fam="jets" href="#compare-darkstar">Darkstar and Super Hornet</a></div>
+    <div id="stage"><canvas id="fill" aria-hidden="true"></canvas><svg id="svg" role="img" aria-label="Blueprint drawing"></svg></div>
+    <div id="zoom"><span>Zoom in to see rivets and panels</span><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zall">Whole plane</button></div>
+    <p id="key" hidden><span class="a" id="keyA"></span><span class="b" id="keyB"></span></p>
+  </section>
+
+  <section class="partband" id="partband">
+    <div id="part" aria-live="polite"><h3 id="partName"></h3><p id="partText"></p></div>
+    <div id="chips" role="group" aria-label="Parts"></div>
+  </section>
+
+  <section class="paper" id="onePlane">
+    <p id="line" class="lead"></p>
+    <div class="cols">
+      <div><h3>Good at</h3><dl id="good"></dl></div>
+      <div><h3>Weak at</h3><dl id="bad"></dl></div>
+    </div>
+    <div id="bombbox" class="lower" hidden>
+      <h3>Bomb bay</h3>
+      <div id="loads" role="group" aria-label="Bomb load"></div>
+      <p id="loadText" aria-live="polite"></p>
+      <svg id="bay" role="img" aria-label="The chosen bombs in the bay, seen from the side and from above, beside a seated person at the same scale"></svg>
+      <p id="bayKey">The first drawing is from the side and the second from above, with the nose to the left. The seated person is at the same scale. <span id="bayNote"></span></p>
+    </div>
+    <div class="cols lower">
+      <div id="gunbox">
+        <h3>Firing time</h3>
+        <p id="gunLead"></p>
+        <div id="belts" aria-hidden="true"></div>
+        <p id="left" aria-live="off"></p>
+        <button id="fire">Hold to fire</button><button id="reload" class="plain">Reload</button>
+      </div>
+      <div id="realbox" hidden><h3 id="realTitle">What is real</h3><dl id="real"></dl></div>
+      <div><h3>Key figures</h3><table id="stats"></table></div>
+    </div>
+  </section>
+
+  <section class="paper" id="bothPlanes" hidden>
+    <p class="lead" id="cmpLead"></p>
+    <div id="bars"></div>
+  </section>
+
+  <footer data-fam="raf">
+    <p><b>About these drawings.</b> The line work was traced from published scale drawings, then set to each aircraft’s real length and span. It is close, but it is not a factory plan. The Hurricane comes from <a href="https://commons.wikimedia.org/wiki/File:Hawker_Hurricane_3-view.svg">drawings by MLWatts</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>), the Lancaster from <a href="https://commons.wikimedia.org/wiki/File:Avro_Lancaster_3-view_line_drawings.png">drawings by Emoscopes</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) and the Mosquito from <a href="https://commons.wikimedia.org/wiki/File:De_Havilland_Mosquito_PR_XVI_3-view_line_drawing.jpg">drawings by Mossie Pilot</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). All were changed: markings removed, lines cleaned up and parts separated. The Lancaster original is small, so its lines are less exact. The Mosquito original shows the photo-reconnaissance version; many B XVI bombers had a bulged bomb bay. Crew, guns, tanks, bombs and other inside parts are my own simplified shapes in approximate positions.</p>
+    <p><b>About the 3D views.</b> Each 3D model is built from the flat drawings here, not from a scan or factory data. Lengths, spans and outlines match those drawings. The roundness of the bodies, the wing thickness and the undersides are estimated, and wheels and legs are simplified. The 3D view runs on <a href="https://threejs.org">Three.js</a> (MIT licence).</p>
+    <p><b>About the colours.</b> These are typical schemes, not one particular aircraft. The 1940 Spitfire and Hurricane are brown and green over pale green; the later Spitfires use the grey and green brought in during 1941. The Mosquito’s grey and green and the Lancaster’s black sides are the usual choices, but I did not find a source for these exact versions. The colours are close, not matched to paint samples, and the patterns are simplified. Squadron and national markings are left off.</p>
+    <p><b>About the figures.</b> Hurricane speed and climb come from the RAF trial of aircraft L2026 in June 1940; Spitfire speed and climb are for Mk Is with constant-speed propellers in the Battle of Britain. Books disagree on range (425 to 585 miles for the Hurricane), ceiling, weights and ammunition, so treat those as close rather than exact. Firing time assumes about 1,150 rounds a minute per gun.</p>
+    <p><b>About the Spitfires.</b> The side views are traced from drawings by B. Huber of a <a href="https://commons.wikimedia.org/wiki/File:Spitfire_MKI_Wiki.jpg">Mk I</a> and a <a href="https://commons.wikimedia.org/wiki/File:Spitfire_MKIX.jpg">Mk IX</a> (both <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). The Mk V is the Mk I with the real changes added. The views from above and in front are drawn by hand, with panels following B. Huber’s Mk I and a <a href="https://commons.wikimedia.org/wiki/File:Supermarine_Spitfire_Mk_Vb_3-view.svg">Mk Vb by Marek Cel</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>), and their rivets are spaced wider than real ones so they can be seen. The Spitfire and Mosquito drawings here are shared under the same licences as the originals. Mk V speed, climb and weight are for aircraft W3134, but its ceiling is from a test of another Mk V. Mk IX figures are from the RAF test of BF274 in 1942, using full combat power. Some sources give the Mk IX length as 30 ft 6 in. No reliable range was found for the Mk V. Cannon are timed at 600 rounds a minute.</p>
+    <p><b>About the bombers.</b> Lancaster top speed is at a weight of 63,000 lb. Mosquito top speed is given as 408 or 415 mph, and its range changes a lot with bombs and extra tanks. One common source lists the Mosquito as 44 ft 6 in long, but others, and the drawings, agree on 40 ft 6 in for this bomber. The Lancaster ammunition total is from a single source. Bomb sizes are close, and the fire-bomb containers are simplified.</p>
+    <p>Sources: <a href="https://en.wikipedia.org/wiki/Avro_Lancaster">Lancaster</a>, <a href="https://www.thisdayinaviation.com/?p=56">Lancaster ammunition</a>, <a href="https://en.wikipedia.org/wiki/De_Havilland_Mosquito">Mosquito</a>, <a href="https://www.historyofwar.org/articles/weapons_mosquito_XVI_B.html">Mosquito B XVI</a>, <a href="http://www.wwiiaircraftperformance.org/hurricane/hurricane-I.html">Hurricane Mk I trials</a>, <a href="https://en.wikipedia.org/wiki/Supermarine_Spitfire_(early_Merlin-powered_variants)">Spitfire early variants</a>, <a href="https://en.wikipedia.org/wiki/Comparison_of_Supermarine_Spitfire_variants">Spitfire comparison</a>, <a href="https://en.wikipedia.org/wiki/Supermarine_Spitfire_(late_Merlin-powered_variants)">Spitfire later variants</a>, <a href="http://www.wwiiaircraftperformance.org/aa873.html">Mk V test</a>, <a href="http://www.wwiiaircraftperformance.org/bf274.html">Mk IX test</a>, <a href="https://en.wikipedia.org/wiki/Hawker_Hurricane_variants">Hurricane variants</a>, <a href="https://www.thisdayinaviation.com/6-november-1935/">This Day in Aviation</a>.</p>
+  </footer>
+  <footer data-fam="german" hidden>
+    <p><b>About these drawings.</b> The line work was traced from scale drawings by B. Huber, then set to each aircraft’s real length and span. It is close, but it is not a factory plan. The Bf 109 comes from <a href="https://commons.wikimedia.org/wiki/File:Messerschmitt_Bf_109_E-1_3-seiten_neu.jpg">a Bf 109 E</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/de/">CC BY-SA 2.0 DE</a>), an E-1 changed to suit the E-3; the Fw 190 from <a href="https://commons.wikimedia.org/wiki/File:FW190_A3_3Seiten.jpg">an Fw 190 A-3</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); and the Spitfire side views from a <a href="https://commons.wikimedia.org/wiki/File:Spitfire_MKI_Wiki.jpg">Mk I</a> and a <a href="https://commons.wikimedia.org/wiki/File:Spitfire_MKIX.jpg">Mk IX</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Markings were removed, lines cleaned up and parts separated, and the drawings here are shared under the same licences. Inside parts are my own simplified shapes in approximate positions.</p>
+    <p><b>About the 3D views.</b> Each 3D model is built from the flat drawings here, not from a scan or factory data. Lengths, spans and outlines match those drawings. The roundness of the bodies, the wing thickness and the undersides are estimated, and wheels and legs are simplified. The 3D view runs on <a href="https://threejs.org">Three.js</a> (MIT licence).</p>
+    <p><b>About the colours.</b> These are typical schemes, not one particular aircraft. The Bf 109 has the two greens over pale blue common in 1940. The Fw 190 has the later greys, though one British report on a captured A-3 described greens and pale blue. The colours are close, not matched to paint samples, and the patterns are simplified. Squadron and national markings are left off.</p>
+    <p><b>About the figures.</b> Sources disagree on both aircraft. The Bf 109’s top speed is given as 348 or 357 mph, its loaded weight as 5,520 or 5,875 lb, and its ceiling as 34,450 or 36,000 ft. The Fw 190’s top speed is about 390 mph at 20,000 ft, its weight and ceiling come from a flight simulator’s published data, and its range is a round figure based on later versions. Its climb is from a <a href="http://www.wwiiaircraftperformance.org/fw190/eb-104.html">US Army test</a> of a later, captured example of about the same weight; the simulator gives only 3,150 ft a minute, but RAF trials found it out-climbed the Spitfire V at every height. Firing time assumes 1,200 rounds a minute for the machine guns, 700 for the Fw 190’s inner cannon and 540 for the other cannon; guns timed to fire through the propeller were slower in practice. The Spitfire V and IX figures come mostly from <a href="http://www.wwiiaircraftperformance.org/bf274.html">RAF tests</a>, and their cannon are timed at 600 rounds a minute. “Main guns run dry” is the Bf 109’s wing cannon, the Fw 190’s inner cannon, the Spitfire V and IX’s cannon, and all eight of the 1940 Spitfire’s machine guns.</p>
+    <p><b>About how they were built.</b> Some Bf 109s were made by slave labour in Nazi concentration camps.</p>
+    <p>Sources: <a href="https://en.wikipedia.org/wiki/Messerschmitt_Bf_109">Bf 109</a>, <a href="https://en.wikipedia.org/wiki/Messerschmitt_Bf_109_variants">Bf 109 versions</a>, <a href="https://battleofbritain1940.com/messerschmitt-bf-109/">Bf 109 E-3 figures</a>, <a href="https://warbirdsresourcegroup.org/LRG/luftwaffe_messerschmitt_bf109e_specifications.html">Bf 109 E figures</a>, <a href="https://en.wikipedia.org/wiki/Focke-Wulf_Fw_190">Fw 190</a>, <a href="https://chuckhawks.com/focke-wulf_190.htm">Fw 190 A-3 figures</a>, <a href="https://il2sturmovik.com/museum/fighters/fw-190-3">Fw 190 A-3 weights and ammunition</a>, <a href="https://www.lonesentry.com/articles/ttt08/fw190-spitfireix-p38f.html">1942 report comparing it with the Spitfire IX</a>.</p>
+  </footer>
+  <footer data-fam="jets" hidden>
+    <p><b>About these drawings.</b> These vary in how exact they are. The Mustang is traced from <a href="https://commons.wikimedia.org/wiki/File:North_American_P-51D_EG-0068-01.svg">a NASA drawing</a> (public domain). The Tomcat’s side view is traced from <a href="https://commons.wikimedia.org/wiki/File:F14_2_Wiki.jpg">a drawing by B. Huber</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). The Super Hornet’s side outline is traced from <a href="https://commons.wikimedia.org/wiki/File:F18Efamilyweb.jpg">a colour profile by Stéphane L’Hernault</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), with panel lines redrawn over it. Both side views were changed and are shared under the same licences. The Super Hornet and Tomcat from above and in front are drawn by hand and checked against small public-domain drawings by <a href="https://commons.wikimedia.org/wiki/File:F18_schem_02.gif">Milesapundziev</a> and <a href="https://commons.wikimedia.org/wiki/File:Grumman_F-14_Tomcat.png">the US Army</a> and <a href="https://www.deviantart.com/niyansfarn/art/F-14D-1266039207">F-14D drawings by Niyansfarn</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), so their panel lines are only a guide. Darkstar is my simplified version of the shape created for the film by designer Daniel Simon and Lockheed Martin’s Skunk Works; its span is measured from published concept art, and its panel lines and insides are guesses. Inside parts on all four are simplified and approximately placed.</p>
+    <p><b>About the 3D views.</b> Each 3D model is built from the flat drawings here, not from a scan or factory data. Lengths, spans and outlines match those drawings. The roundness of the bodies, the wing thickness and the undersides are estimated, and wheels, legs, missiles and engine intakes are simplified. The Darkstar model is the most guessed, because the real thing never flew. The 3D view runs on <a href="https://threejs.org">Three.js</a> (MIT licence).</p>
+    <p><b>About the colours.</b> These are typical schemes, not one particular aircraft. The Tomcat has its early light grey over white, the Super Hornet two similar greys chosen by eye, and the Mustang bare metal with a dull green panel ahead of the canopy. Darkstar is near black, like the film model. The colours are close, not matched to paint samples, and the patterns are simplified. Squadron and national markings are left off.</p>
+    <p><b>About the figures.</b> Top speeds are for clean aircraft at height; missiles and tanks slow both down. The Tomcat’s ceiling is published as “over 53,000 ft”, and one source says 56,000. Its fuel and wing area come from F-14D figures. Firing time assumes 6,000 rounds a minute for the jets and 800 for each of the Mustang’s guns. The Mustang’s fuel is in imperial gallons.</p>
+    <p><b>About the film.</b> The actors were filmed in two-seat F/A-18Fs flown by Navy pilots, while single-seat Es were used for outside shots. The Tomcat on the ground was a real F-14A with no engines. Its flying scenes were visual effects. The Mustang belongs to Tom Cruise and is listed as a P-51K, almost the same as the P-51D drawn here but with a different propeller. Darkstar was a model that could not fly.</p>
+    <p>Sources: <a href="https://en.wikipedia.org/wiki/Boeing_F/A-18E/F_Super_Hornet">Super Hornet</a>, <a href="https://en.wikipedia.org/wiki/Grumman_F-14_Tomcat">F-14 Tomcat</a>, <a href="https://milavia.net/aircraft/f-14/f-14_specs.htm">F-14A figures</a>, <a href="https://variety.com/2022/artisans/news/f-14-planes-top-gun-maverick-production-design-1235279218">Variety on the film’s F-14</a>, <a href="https://theasc.com/article/top-gun-maverick/">American Cinematographer</a>, <a href="https://en.wikipedia.org/wiki/North_American_P-51_Mustang">P-51 Mustang</a>, <a href="https://airport-data.com/aircraft/N51EW">the film’s Mustang</a>, <a href="https://variety.com/2022/artisans/awards/top-gun-maverick-darkstar-production-design-1235454705">Variety on Darkstar</a>, <a href="https://theaviationist.com/2022/06/14/darkstar-mockup-behind-the-scenes-video">The Aviationist on Darkstar</a>.</p>
+  </footer>
+</main>
+
+<script src="planes.js"></script>
+<script src="jets.js"></script>
+<script src="extras.js"></script>
+<script src="bombers.js"></script>
+<script src="german.js"></script>
+<script src="detail.js"></script>
+<script src="spitfires.js"></script>
+<script src="jetdetail.js"></script>
+<script src="ink.js"></script>
+<script src="traced.js"></script>
+<script src="paint.js"></script>
+<script src="solid.js"></script>
+<script src="models.js"></script>
+<script src="app.js"></script>
+<script src="app-update.js" defer></script>
+</body>
+</html>
